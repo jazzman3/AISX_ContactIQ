@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports:
+      - '127.0.0.1:8000:8000'
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:?Set REVIEWER_PASSWORD}
+      DATABASE_PATH: /app/data/contactiq.db
+    volumes:
+      - contactiq-data:/app/data
+    restart: unless-stopped
+volumes:
+  contactiq-data:

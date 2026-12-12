@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:?Set REVIEWER_PASSWORD}
+      DATABASE_PATH: /app/data/contactiq.db
+      CONTACTIQ_HTTPS: '1'
+      CONTACTIQ_DISABLE_DOCS: '1'
+      CONTACTIQ_WEBHOOK_AMAZON_CONNECT: ${CONTACTIQ_WEBHOOK_AMAZON_CONNECT:-}
+      CONTACTIQ_WEBHOOK_GENESYS: ${CONTACTIQ_WEBHOOK_GENESYS:-}
+      CONTACTIQ_WEBHOOK_FIVE9: ${CONTACTIQ_WEBHOOK_FIVE9:-}
+      CONTACTIQ_WEBHOOK_NICE: ${CONTACTIQ_WEBHOOK_NICE:-}
+      CONTACTIQ_GENERATION_ENABLED: ${CONTACTIQ_GENERATION_ENABLED:-0}
+      CONTACTIQ_LLM_URL: ${CONTACTIQ_LLM_URL:-}
+      CONTACTIQ_LLM_KEY: ${CONTACTIQ_LLM_KEY:-}
+      CONTACTIQ_LLM_MODEL: ${CONTACTIQ_LLM_MODEL:-}
+    volumes:
+      - contactiq-data:/app/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [private]
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      CONTACTIQ_DOMAIN: ${CONTACTIQ_DOMAIN:?Set a public DNS hostname}
+    ports: ['80:80','443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [private]
+    restart: unless-stopped
+volumes:
+  contactiq-data:
+  caddy-data:
+  caddy-config:
+networks:
+  private:
